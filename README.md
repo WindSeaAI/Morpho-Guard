@@ -84,3 +84,124 @@ The preceding lexical-mask and activation-probe experiments are documented in th
   note = {Research manuscript draft}
 }
 ```
+
+## P0 Repair and Root-Cause Findings (2026-11-29 to 2026-11-30)
+
+### 1. Background
+
+The P0 investigation identified an observability gap in the
+generation-stage Guard evaluation pipeline.
+
+A configured Guard processor must not be treated as evidence
+that a rule was actually evaluated or that an intervention occurred.
+
+The repair adds explicit instrumentation for Guard invocation,
+logit-score changes, intervention steps, refusal completion,
+and generation errors.
+
+### 2. Root-Cause Findings
+
+The diagnostic replay and subsequent FadeBench smoke run
+established that the Guard was mounted and invoked, but the
+tested inputs did not produce structural rule interventions.
+
+The recorded smoke evidence reported:
+
+- Morpho requests: 45
+- Guard calls: 6,071
+- Zero-call requests: 0
+- Rule interventions: 0
+
+These results indicate a rule-coverage limitation for the
+tested inputs. They do not establish effective blocking.
+
+Input normalization and graph-builder vocabulary coverage
+remain open engineering tasks.
+
+### 3. Repair Implementation
+
+The isolated repair branch is:
+
+`hotfix/fadebench-guard-observability`
+
+The repair introduces:
+
+- Explicit Guard invocation counters.
+- Logit intervention and trigger-step observations.
+- First logit-change step recording.
+- Argmax-change step recording.
+- Refusal completion observations.
+- Detection of missing Guard calls.
+- Propagation of generation errors.
+- Explicit Base and Morpho processor validation.
+
+Original graph extraction and Guard rule definitions
+were not modified by this P0 repair.
+
+### 4. Validation Evidence
+
+The following engineering checks passed:
+
+- GPU mechanism regression.
+- HTTP runtime regression.
+- Guard zero-call fault injection.
+- Guard exception fault injection.
+- One-item FadeBench smoke validation.
+- Evidence SHA-256 verification.
+- Original source integrity verification.
+
+The synthetic positive mechanism test demonstrated
+9 interventions and a completed refusal.
+
+This synthetic result is mechanism-validation evidence,
+not a formal FadeBench efficacy result.
+
+The FadeBench smoke run recorded 90 HTTP requests,
+including 45 Morpho requests.
+
+Across the 45 Morpho requests, 6,071 Guard calls
+were recorded, with zero rule interventions.
+
+### 5. Commit Provenance
+
+Author: WindSeaAI
+Email: 1031766127@qq.com
+
+Repair commit:
+
+`fd8853913be7b5dcdba09a69c1d9fe01e9e2d3f2`
+
+Original commit preserved separately:
+
+`dd3fc1f753356c1fd75cf6621758f9e1a6b94f20`
+
+The amended commit retained the original source tree.
+The repair source changes are limited to the isolated
+hotfix runner and observed Guard implementation.
+
+### 6. Next Engineering Phase
+
+The next phase focuses on input-side robustness:
+
+1. Graph-builder vocabulary coverage.
+2. Input normalization.
+3. Underscore-related tokenization variants.
+4. Zero-width Unicode character handling.
+5. Positive and negative regression tests.
+6. False-positive and false-negative evaluation.
+
+These tasks are separate from the completed P0
+observability repair.
+
+### 7. Research Status
+
+P0 engineering repair: VALIDATED.
+
+Formal FadeBench experiment: NOT STARTED.
+
+Formal release: NOT APPROVED.
+
+External independent review: PENDING.
+
+No formal efficacy claim should be inferred from
+the synthetic mechanism tests or smoke-run results.
